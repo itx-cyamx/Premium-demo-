@@ -1,0 +1,496 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jet City Espresso — Shake Collection</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  overflow: hidden;
+  background: #f5e7cf;
+}
+
+.ad {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 550px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5e7cf;
+  transition: background 1.2s ease;
+}
+
+.ad.pink { background: #f3b6c7; }
+.ad.brown { background: #d7b49b; }
+.ad.vanilla { background: #f6e9c5; }
+
+.brand {
+  position: absolute;
+  z-index: 20;
+  top: 30px;
+  left: 25px;
+  color: #493126;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+
+.brand small {
+  display: block;
+  font-size: 8px;
+  margin-top: 6px;
+  letter-spacing: 4px;
+}
+
+.top-label {
+  position: absolute;
+  top: 35px;
+  right: 24px;
+  z-index: 20;
+  color: #674b3e;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 1s ease, transform 1.2s ease;
+  pointer-events: none;
+}
+
+.scene.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.big-text {
+  position: absolute;
+  top: 30%;
+  width: 100%;
+  z-index: 1;
+  text-align: center;
+  font-size: clamp(48px, 12vw, 100px);
+  line-height: .88;
+  font-weight: 1000;
+  letter-spacing: -5px;
+  color: rgba(255,255,255,.25);
+  -webkit-text-stroke: 2px rgba(255,255,255,.72);
+  text-shadow: 0 7px 0 rgba(100,50,30,.06);
+  animation: textFloat 4s ease-in-out infinite;
+}
+
+/* Product and glass */
+
+.product {
+  position: relative;
+  z-index: 3;
+  width: 190px;
+  height: 300px;
+  margin-top: 75px;
+  animation: productIn 1.2s cubic-bezier(.2,.8,.2,1) both;
+  filter: drop-shadow(0 25px 18px rgba(60,35,25,.17));
+}
+
+.glass {
+  position: absolute;
+  bottom: 0;
+  left: 20px;
+  width: 150px;
+  height: 230px;
+  overflow: hidden;
+  clip-path: polygon(2% 0,98% 0,82% 100%,18% 100%);
+  background:
+    linear-gradient(90deg,
+      rgba(255,255,255,.72),
+      rgba(255,255,255,.10) 12%,
+      rgba(255,255,255,.04) 45%,
+      rgba(255,255,255,.22) 83%,
+      rgba(255,255,255,.72));
+  box-shadow:
+    inset 5px 0 10px rgba(255,255,255,.4),
+    inset -5px 0 10px rgba(255,255,255,.4);
+}
+
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg,
+      rgba(255,255,255,.68),
+      transparent 10%,
+      transparent 85%,
+      rgba(255,255,255,.65));
+  border-left: 2px solid rgba(255,255,255,.75);
+  border-right: 2px solid rgba(255,255,255,.75);
+}
+
+.glass::after {
+  content: "";
+  position: absolute;
+  z-index: 7;
+  top: 15px;
+  left: 13px;
+  width: 7px;
+  height: 72%;
+  border-radius: 50%;
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,.8),
+    rgba(255,255,255,.05)
+  );
+  filter: blur(2px);
+}
+
+.drink {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 85%;
+  border-radius: 50% 50% 0 0 / 5% 5% 0 0;
+  background:
+    linear-gradient(90deg,
+      rgba(115,70,35,.22),
+      transparent 20%,
+      rgba(255,255,255,.22) 48%,
+      transparent 75%),
+    linear-gradient(180deg,#f3d7ad,#d6a46e 75%,#bd8955);
+  box-shadow: inset 0 8px 12px rgba(255,255,255,.2);
+}
+
+.drink::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 2%;
+  width: 96%;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(255,245,225,.65);
+}
+
+.pink .drink {
+  background:
+    linear-gradient(90deg,
+      rgba(120,20,50,.2),
+      transparent 20%,
+      rgba(255,255,255,.25) 48%,
+      transparent 75%),
+    linear-gradient(180deg,#ffb5c8,#e96e91 75%,#c9436d);
+}
+
+.brown .drink {
+  background:
+    linear-gradient(90deg,
+      rgba(30,10,5,.3),
+      transparent 25%,
+      rgba(255,255,255,.18) 50%,
+      transparent 75%),
+    linear-gradient(180deg,#a56b47,#60351f);
+}
+
+.vanilla .drink {
+  background:
+    linear-gradient(90deg,
+      rgba(130,95,35,.18),
+      transparent 25%,
+      rgba(255,255,255,.3) 50%,
+      transparent 75%),
+    linear-gradient(180deg,#fff0c8,#dfbd7d);
+}
+
+.foam {
+  position: absolute;
+  z-index: 3;
+  top: 20px;
+  left: 10px;
+  width: 130px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(180deg,#fffdf4,#f3dfc1);
+  box-shadow: 0 4px 8px rgba(70,40,20,.12);
+}
+
+.pink .foam {
+  background: linear-gradient(180deg,#fff0f4,#ffd3df);
+}
+
+.brown .foam {
+  background: linear-gradient(180deg,#e8c4a4,#bd8964);
+}
+
+.vanilla .foam {
+  background: linear-gradient(180deg,#fff8e5,#f1dfb1);
+}
+
+.straw {
+  position: absolute;
+  z-index: 8;
+  top: 0;
+  left: 110px;
+  width: 11px;
+  height: 110px;
+  border-radius: 8px;
+  background: linear-gradient(90deg,#fff,#f3e7dc,#fff);
+  box-shadow: 1px 2px 4px rgba(50,30,20,.18);
+  transform: rotate(9deg);
+}
+
+.pink .straw {
+  background: linear-gradient(90deg,#f7a2b8,#fff0f3,#e95d83);
+}
+
+.topping {
+  position: absolute;
+  z-index: 9;
+  top: 0;
+  left: 30px;
+  font-size: 38px;
+  transform: rotate(-12deg);
+  filter: drop-shadow(0 3px 3px rgba(50,20,20,.12));
+}
+
+.caption {
+  position: absolute;
+  z-index: 10;
+  bottom: 12%;
+  width: 100%;
+  text-align: center;
+  color: #50362d;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 4px;
+}
+
+.caption strong {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 25px;
+  letter-spacing: 1px;
+}
+
+.footer {
+  position: absolute;
+  bottom: 30px;
+  left: 0;
+  width: 100%;
+  z-index: 20;
+  text-align: center;
+  font-size: 8px;
+  color: rgba(70,45,35,.6);
+  letter-spacing: 4px;
+}
+
+.controls {
+  position: absolute;
+  right: 20px;
+  bottom: 55px;
+  z-index: 30;
+  display: flex;
+  gap: 8px;
+}
+
+button {
+  border: 1px solid rgba(70,45,35,.2);
+  background: rgba(255,255,255,.65);
+  border-radius: 30px;
+  padding: 10px 14px;
+  color: #493126;
+  font-weight: bold;
+  font-size: 11px;
+}
+
+@keyframes productIn {
+  from {
+    opacity: 0;
+    transform: translateY(80px) scale(.8);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes textFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@media(max-width:480px) {
+  .big-text {
+    letter-spacing: -3px;
+  }
+  .product {
+    transform: scale(.9);
+  }
+  .caption strong {
+    font-size: 22px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="ad" id="ad">
+
+  <div class="brand">
+    JET CITY ESPRESSO
+    <small>SHAKE COLLECTION</small>
+  </div>
+
+  <div class="top-label">FRESHLY MADE · ALWAYS</div>
+
+  <!-- MILKSHAKE -->
+  <section class="scene active">
+    <div class="big-text">MILK<br>SHAKE</div>
+
+    <div class="product">
+      <div class="straw"></div>
+      <div class="topping">🍦</div>
+      <div class="glass">
+        <div class="drink"></div>
+        <div class="foam"></div>
+      </div>
+    </div>
+
+    <div class="caption">
+      <strong>THE CLASSIC SHAKE</strong>
+      CREAMY · COLD · DELICIOUS
+    </div>
+  </section>
+
+  <!-- STRAWBERRY -->
+  <section class="scene">
+    <div class="big-text">STRAWBERRY<br>SHAKE</div>
+
+    <div class="product">
+      <div class="straw"></div>
+      <div class="topping">🍓</div>
+      <div class="glass">
+        <div class="drink"></div>
+        <div class="foam"></div>
+      </div>
+    </div>
+
+    <div class="caption">
+      <strong>STRAWBERRY DREAM</strong>
+      SWEET · FRESH · LOVELY
+    </div>
+  </section>
+
+  <!-- CHOCOLATE -->
+  <section class="scene">
+    <div class="big-text">CHOCOLATE<br>BLISS</div>
+
+    <div class="product">
+      <div class="straw"></div>
+      <div class="topping">🍫</div>
+      <div class="glass">
+        <div class="drink"></div>
+        <div class="foam"></div>
+      </div>
+    </div>
+
+    <div class="caption">
+      <strong>CHOCOLATE SHAKE</strong>
+      RICH · SMOOTH · INDULGENT
+    </div>
+  </section>
+
+  <!-- VANILLA -->
+  <section class="scene">
+    <div class="big-text">VANILLA<br>LOVE</div>
+
+    <div class="product">
+      <div class="straw"></div>
+      <div class="topping">🍨</div>
+      <div class="glass">
+        <div class="drink"></div>
+        <div class="foam"></div>
+      </div>
+    </div>
+
+    <div class="caption">
+      <strong>VANILLA MAGIC</strong>
+      SOFT · SWEET · TIMELESS
+    </div>
+  </section>
+
+  <div class="footer">MADE FOR YOUR LITTLE HAPPY MOMENTS</div>
+
+  <div class="controls">
+    <button onclick="previous()">← PREV</button>
+    <button onclick="next()">NEXT →</button>
+  </div>
+
+</div>
+
+<script>
+const ad = document.getElementById("ad");
+const scenes = document.querySelectorAll(".scene");
+
+let current = 0;
+let timer;
+
+const colors = ["cream","pink","brown","vanilla"];
+
+function showScene(index) {
+  current = (index + scenes.length) % scenes.length;
+
+  scenes.forEach((scene, i) => {
+    scene.classList.toggle("active", i === current);
+  });
+
+  ad.classList.remove("pink","brown","vanilla");
+
+  if (colors[current] !== "cream") {
+    ad.classList.add(colors[current]);
+  }
+}
+
+function next() {
+  showScene(current + 1);
+  restartTimer();
+}
+
+function previous() {
+  showScene(current - 1);
+  restartTimer();
+}
+
+function restartTimer() {
+  clearInterval(timer);
+  timer = setInterval(() => {
+    showScene(current + 1);
+  }, 4500);
+}
+
+restartTimer();
+</script>
+
+</body>
+  </html>
+  
